@@ -1,0 +1,143 @@
+{
+  "formatVersion": "iom-appraisal-1.0",
+  "ratingScale": [
+    { "score": 5, "range": "81 and above", "label": "Exemplary", "description": "Consistently delivers outstanding results and exceeds expectations and accountabilities; results add significant value to team, business and customer; excels in demonstrating the work attitude, knowledge and behavior required for the role." },
+    { "score": 4, "range": "71-80", "label": "Exceeds Expectation", "description": "Employee meets and often exceeds performance standards." },
+    { "score": 3, "range": "61-70", "label": "Meets expectations", "description": "Performance meets expected requirement." },
+    { "score": 2, "range": "51-60", "label": "Averagely meets expectations", "description": "Significant improvement is required." },
+    { "score": 1, "range": "50 below", "label": "Below Expectation", "description": "Performance falls below agreed results and expectations." }
+  ],
+  "reviewers": [
+    { "id": "employee", "label": "Employee", "input": "self" },
+    { "id": "supervisor", "label": "Supervisor / line head", "input": "rating" },
+    { "id": "next_line", "label": "Next line reviewer", "input": "rating" }
+  ],
+  "forms": [
+    {
+      "id": "finance-data-entry",
+      "name": "Data Entry - Finance",
+      "department": "Finance",
+      "role": "Finance Data Entry",
+      "instructions": "The form has three assessment sections: key accountabilities, technical skills, and behavioural competencies. The employee is appraised by the line head and next report line.",
+      "sections": [
+        {
+          "id": "key_accountabilities",
+          "title": "Key Result Areas",
+          "type": "kra",
+          "weight": 30,
+          "items": [
+            { "id": "petty-cash-account-payment-reconciliation", "label": "Petty cash Account payment & Reconciliation", "description": "", "itemWeight": 35, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "software-optimization", "label": "Software optimization", "description": "", "itemWeight": 30, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "obligation-and-monitoring", "label": "Obligation and Monitoring", "description": "", "itemWeight": 15, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "sale-of-waste", "label": "Sale of waste", "description": "", "itemWeight": 20, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "reporting-personal-development", "label": "Reporting & personal Development", "description": "", "itemWeight": 0, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } }
+          ]
+        },
+        {
+          "id": "technical",
+          "title": "Technical Competencies",
+          "type": "technical",
+          "weight": 40,
+          "items": [
+            { "id": "understanding-accounting-principles-standard", "label": "Understanding of accounting principles and standard", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "accounting-software", "label": "Accounting software", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "database-management", "label": "Database management", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "data-analysis", "label": "Data Analysis", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "data-management", "label": "Data Management", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "compliance-regulations", "label": "Compliance Regulations", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "time-management", "label": "Time management", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "attention-to-detail", "label": "Attention to detail", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } }
+          ]
+        },
+        {
+          "id": "behavioural",
+          "title": "Behavioural Competencies",
+          "type": "behavioural",
+          "weight": 30,
+          "items": [
+            { "id": "work-attitude", "label": "Work Attitude", "description": "Willingness to accept new responsibilities with growing work responsibility; shows a positive approach when encountering challenges and works collaboratively with the line head and colleagues to achieve defined objectives.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "punctuality", "label": "Punctuality", "description": "Punctual to work station.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "relationship-management", "label": "Relationship Management", "description": "Has a friendly and welcoming demeanor; comports self properly and is polite with zero complaints.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "feedback", "label": "Feedback", "description": "Receives feedback objectively with a willingness to make improvements where necessary.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "achieving-results", "label": "Achieving Results", "description": "Self-driven in planning and execution of each deliverable.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "speed", "label": "Speed", "description": "Displays a sense of urgency and speed in delivering tasks.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "accountability", "label": "Accountability", "description": "Takes ownership and responsibility for actions and their results; accepts both risks and rewards, trusting that good-faith risk will not be punished.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "integrity", "label": "Integrity", "description": "Acts in an ethical, honest, and professional manner.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "leadership-self", "label": "Leadership — Leading Self", "description": "Self-awareness, problem solving, continuous learning, and related behaviours.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "leadership-others", "label": "Leadership — Leading Others", "description": "Managing and motivating a team, decision making, influencing, conflict management, collaboration, teamwork, and managing complexity.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } }
+          ]
+        }
+      ],
+      "narrativeFields": [
+        { "id": "employee_comments", "label": "Employee Comments", "owner": "employee", "input": "text", "required": false },
+        { "id": "feedback_training", "label": "Feedback and Areas of Improvement & Identified Training Needs", "owner": "supervisor", "input": "text", "required": false }
+      ],
+      "signOffs": [
+        { "role": "Employee", "dateRequired": true },
+        { "role": "Line Manager", "dateRequired": true }
+      ]
+    },
+    {
+      "id": "junior-production-stitchmaster",
+      "name": "Junior Production Staff (Stitchmaster)",
+      "department": "Production",
+      "role": "Junior Production Staff (Stitchmaster)",
+      "instructions": "The form has three assessment sections: key accountabilities, technical skills, and behavioural competencies. The employee is appraised by the line head and next report line.",
+      "sections": [
+        {
+          "id": "key_accountabilities",
+          "title": "Key Result Areas",
+          "type": "kra",
+          "weight": 30,
+          "items": [
+            { "id": "output", "label": "OUTPUT", "description": "", "itemWeight": 40, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "quality", "label": "QUALITY", "description": "", "itemWeight": 40, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "maintenance", "label": "MAINTENANCE", "description": "", "itemWeight": 10, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "personal-development", "label": "PERSONAL DEVELOPMENT", "description": "", "itemWeight": 10, "inputs": { "employee": "percentage", "supervisor": "rating", "nextLine": "rating" } }
+          ]
+        },
+        {
+          "id": "technical",
+          "title": "Technical Competencies",
+          "type": "technical",
+          "weight": 40,
+          "items": [
+            { "id": "basic-post-press-operations", "label": "Basic understanding of post press operations", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "post-press-safety-procedures", "label": "Familiarity with post press safety procedures", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "post-press-setup-maintenance", "label": "Ability to assist in post press setup and maintenance", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "pmc", "label": "Basic understanding of PMC", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "identify-print-defects", "label": "Ability to inspect and identify basic print defects", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "attention-to-detail-quality", "label": "Attention to detail and quality", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "time-management-productivity", "label": "Time management and productivity", "description": "", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } }
+          ]
+        },
+        {
+          "id": "behavioural",
+          "title": "Behavioural Competencies",
+          "type": "behavioural",
+          "weight": 30,
+          "items": [
+            { "id": "work-attitude", "label": "Work Attitude", "description": "Willingness to accept new responsibilities with growing work responsibility; shows a positive approach when encountering challenges and works collaboratively with the line head and colleagues to achieve defined objectives.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "punctuality", "label": "Punctuality", "description": "Punctual to work station.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "respectful-interaction", "label": "Respectful interaction", "description": "Has a friendly and welcoming demeanor; comports self properly and is polite with zero complaints.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "feedback", "label": "Feedback", "description": "Receives feedback objectively with a willingness to make improvements where necessary.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "achieving-results", "label": "Achieving Results", "description": "Self-driven in planning and execution of each deliverable.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "speed", "label": "Speed", "description": "Displays a sense of urgency and speed in delivering tasks.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "accountability", "label": "Accountability", "description": "Takes ownership of mistakes and learns from them.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "integrity", "label": "Integrity", "description": "Acts in an ethical, honest, and professional manner.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "reliability", "label": "Reliability", "description": "Dependable and responsible in completing tasks.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } },
+            { "id": "self-improvement", "label": "Self-improvement", "description": "Strives for continuous learning and self-improvement.", "inputs": { "employee": "rating", "supervisor": "rating", "nextLine": "rating" } }
+          ]
+        }
+      ],
+      "narrativeFields": [
+        { "id": "employee_comments", "label": "Employee Comments", "owner": "employee", "input": "text", "required": false },
+        { "id": "feedback_training", "label": "Feedback and Areas of Improvement & Identified Training Needs", "owner": "supervisor", "input": "text", "required": false }
+      ],
+      "signOffs": [
+        { "role": "Employee", "dateRequired": true },
+        { "role": "Line Manager", "dateRequired": true }
+      ]
+    }
+  ]
+}
