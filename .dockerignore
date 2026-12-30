@@ -1,0 +1,11 @@
+node_modules
+build
+dist
+coverage
+.git
+.gitignore
+.env*
+!.env.example
+.DS_Store
+*.log
+data

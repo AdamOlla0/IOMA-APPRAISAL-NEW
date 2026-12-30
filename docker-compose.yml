@@ -1,0 +1,40 @@
+name: appraisal-system
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: appraisal-system:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      GPP_DATA_DIR: /app/data
+      GPP_JWT_SECRET: ${GPP_JWT_SECRET:?Set GPP_JWT_SECRET in .env}
+      PUBLIC_DIRECTORY: ${PUBLIC_DIRECTORY:-false}
+      SEED_SAMPLE_FORMS: ${SEED_SAMPLE_FORMS:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - app_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  app_data:
