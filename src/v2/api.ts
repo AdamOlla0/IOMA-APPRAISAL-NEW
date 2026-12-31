@@ -1,3 +1,7 @@
+/// <reference types="vite/client" />
+
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export class ApiError extends Error {
   status: number;
   errors: string[];
@@ -12,9 +16,9 @@ export class ApiError extends Error {
 
 /** Cookie-authenticated JSON client. Tokens are never kept in JavaScript-readable storage. */
 export async function api<T = any>(path: string, options: { method?: string; body?: unknown; quiet401?: boolean } = {}): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method: options.method || 'GET',
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: options.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
