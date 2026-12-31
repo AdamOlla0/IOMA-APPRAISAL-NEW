@@ -479,7 +479,14 @@ function sessionTokens(db: any, user: any) {
   };
 }
 function setSessionCookie(req: any, res: any, jwtToken: string, hours: number) {
-  res.cookie('gpp_jwt', jwtToken, { httpOnly: true, sameSite: 'lax', secure: IS_PRODUCTION && req.secure, maxAge: hours * 3600_000, path: '/' });
+  const crossOriginFrontend = CORS_ORIGINS.length > 0;
+  res.cookie('gpp_jwt', jwtToken, {
+    httpOnly: true,
+    sameSite: crossOriginFrontend ? 'none' : 'lax',
+    secure: IS_PRODUCTION && (crossOriginFrontend || req.secure),
+    maxAge: hours * 3600_000,
+    path: '/',
+  });
 }
 
 // ---------- View helpers ----------
