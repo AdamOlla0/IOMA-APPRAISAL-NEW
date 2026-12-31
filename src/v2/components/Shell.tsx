@@ -7,6 +7,7 @@ import { post } from '../api';
 import { Avatar, Btn } from '../ui';
 import { fmtDateTime } from '../lib';
 import { post as apiPost } from '../api';
+import { AliveGlow, EdgeTravel } from '../effects';
 
 type NavItem = { to: string; label: string; icon: React.ReactNode; end?: boolean; badge?: number };
 
@@ -56,8 +57,10 @@ export function Shell() {
 
   return (
     <div className={`app${collapsed&&!drawer ? ' collapsed' : ''}`}>
+      <AliveGlow/>
       {drawer&&<button className="scrim" aria-label="Close navigation" onClick={()=>showDrawer(false)}/>}
       <aside className={drawer?'sidebar revealed':'sidebar'} aria-label="Main navigation">
+        <EdgeTravel/>
         <div className="brand">
           <Mark b={brand} compact={collapsed&&!drawer} dark={(brand.themeMode==='user'||!brand.themeMode?theme:brand.themeMode)==='dark'}/>
         </div>
@@ -72,6 +75,7 @@ export function Shell() {
       </aside>
       <div className="main">
         <header className="topbar" ref={ref}>
+          <EdgeTravel/>
           <div className="topbar-pill">
             <button className="icon-btn" onClick={toggleNav} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={!collapsed} title="Toggle sidebar (Ctrl+B)">{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button>
             <span className="crumb"><small>{brand.orgName || 'Appraisal'} /</small>{page}</span>
@@ -81,7 +85,7 @@ export function Shell() {
             <Mode/>
             <div style={{ position: 'relative' }}>
               <button className="icon-btn" aria-label={`Notifications, ${unread} unread`} onClick={() => { setOpen(o => !o); setMenu(false); }}>
-                <Bell size={18} />{unread > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: 0, margin: 0 }}>{unread}</span>}
+                <EdgeTravel/><Bell size={18} />{unread > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: 0, margin: 0 }}>{unread}</span>}
               </button>
               {open && (
                 <div className="dropdown" role="menu">

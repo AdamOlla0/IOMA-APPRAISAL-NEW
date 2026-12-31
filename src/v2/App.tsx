@@ -15,10 +15,11 @@ const Audit = lazy(() => import('./pages/Audit').then(m => ({ default: m.Audit }
 const SettingsPage = lazy(() => import('./pages/Settings').then(m => ({ default: m.SettingsPage })));
 const Profile = lazy(() => import('./pages/Profile').then(m => ({ default: m.Profile })));
 import { Loading } from './ui';
+import { AliveGlow } from './effects';
 
 function Gate() {
   const { booting, initialized, user, mustChangePassword } = useApp();
-  if (booting) return <div className="auth"><Loading /></div>;
+  if (booting) return <><AliveGlow/><div className="auth"><Loading /></div></>;
   if (!initialized) return <Setup />;
   if (!user) return <Login />;
   if (mustChangePassword) return <ChangePassword forced />;
