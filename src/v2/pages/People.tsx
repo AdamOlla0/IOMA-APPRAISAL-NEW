@@ -33,6 +33,7 @@ function Directory() {
   const [edit, setEdit] = useState<User | 'new' | null>(null);
   const [creds, setCreds] = useState<{ id: string; password: string; note?: string } | null>(null);
   const [off, setOff] = useState<User | null>(null);
+  const [purge, setPurge] = useState<User | null>(null);
   const shown = users.filter(u => (showInactive || !u.deactivated) && (!role || u.systemRole === role) && (!q || `${u.name} ${u.id} ${u.department}`.toLowerCase().includes(q.toLowerCase())));
   const reset = async (u: User) => { const pw = tempPassword(); try { await patch(`/api/users/${u.id}`, { password: pw }); setCreds({ id: u.id, password: pw, note: 'They must choose their own password at first sign-in.' }); } catch (e) { toast(errorText(e), 'error'); } };
   return (
@@ -53,13 +54,16 @@ function Directory() {
             <td className="small">{u.jobRole || '—'}</td>
             <td><div className="row nowrap" style={{ justifyContent: 'flex-end' }}>
               {!u.deactivated && <><Btn size="sm" onClick={() => setEdit(u)}>Edit</Btn><Btn size="sm" onClick={() => reset(u)}>Reset password</Btn><Btn size="sm" variant="danger" onClick={() => setOff(u)}>Deactivate</Btn></>}
-              {u.deactivated && <Btn size="sm" onClick={async () => { try { await post(`/api/users/${u.id}/reactivate`); await refreshUsers(); toast('Reactivated.', 'success'); } catch (e) { toast(errorText(e), 'error'); } }}>Reactivate</Btn>}
+              {u.deactivated && <><Btn size="sm" onClick={async () => { try { await post(`/api/users/${u.id}/reactivate`); await refreshUsers(); toast('Reactivated.', 'success'); } catch (e) { toast(errorText(e), 'error'); } }}>Reactivate</Btn><Btn size="sm" variant="danger" onClick={() => setPurge(u)}>Erase completely</Btn></>}
+              {!u.deactivated && <Btn size="sm" variant="danger" onClick={() => setPurge(u)}>Erase completely</Btn>}
             </div></td>
           </tr>))}
       </tbody></table>{shown.length === 0 && <Empty title="No one matches" />}</div>
       {edit && <UserForm user={edit === 'new' ? null : edit} onClose={() => setEdit(null)} onSaved={(c) => { setEdit(null); void refreshUsers(); if (c) setCreds(c); }} />}
       {off && <Confirm title={`Deactivate ${off.name}?`} danger confirmLabel="Deactivate" onClose={() => setOff(null)} onConfirm={async () => { try { await del(`/api/users/${off.id}`); toast('Deactivated. Their appraisal history is kept.', 'success'); setOff(null); await refreshUsers(); } catch (e) { toast(errorText(e), 'error'); } }}>
         <p>They will no longer be able to sign in. Appraisal history is kept. Any in-flight appraisal that depends on them is flagged so HR can reassign it.</p></Confirm>}
+      {purge && <Confirm title={`Erase ${purge.name} completely?`} danger confirmLabel="Erase permanently" onClose={() => setPurge(null)} onConfirm={async () => { try { await del(`/api/users/${purge.id}/permanent`); toast(`${purge.name} and linked account/appraisal records erased.`, 'success'); setPurge(null); await refreshUsers(); } catch (e) { toast(errorText(e), 'error'); } }}>
+        <p>This permanently removes the person, login credentials, appraisal, archived appraisal, notes and notifications. This cannot be undone.</p></Confirm>}
       {creds && <Modal title="Temporary password" onClose={() => setCreds(null)} footer={<Btn variant="primary" onClick={() => setCreds(null)}>Done</Btn>}>
         <Banner tone="warning" title="Shown once">Share it securely. {creds.note}</Banner>
         <div className="row" style={{ marginTop: 14 }}><b>{creds.id}</b><code style={{ fontSize: '1.1rem', padding: '6px 10px', background: 'var(--surface-2)', borderRadius: 8 }}>{creds.password}</code><Btn size="sm" onClick={() => navigator.clipboard?.writeText(creds.password)}>Copy</Btn></div></Modal>}

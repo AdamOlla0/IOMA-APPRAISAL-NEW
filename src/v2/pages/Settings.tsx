@@ -1,7 +1,7 @@
 import {IdentityStudio} from '../Identity';
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../store';
-import { errorText, put } from '../api';
+import { apiUrl, errorText, put } from '../api';
 import { Banner, Btn, Card, Field, Input, Select, Tabs } from '../ui';
 
 const TERMS: [string, string][] = [['appraisal', 'What you call an appraisal'], ['cycle', 'What you call a cycle'], ['employee', 'Employee'], ['supervisor', 'Line manager'], ['hod', 'Head of department'], ['snr_hod', 'Senior head'], ['hr_admin', 'HR administrator'], ['third_party', 'Independent reviewer'], ['staffId', 'Staff ID label'], ['dispute', 'Dispute / appeal / rebuttal'], ['selfStage', 'Self-appraisal stage'], ['reviewStage', 'First review stage'], ['secondStage', 'Second review stage']];
@@ -36,7 +36,7 @@ export function SettingsPage() {
         <div className="grid cols-2">{TERMS.map(([k, label]) => <Field key={k} label={label}><Input value={terms[k] || ''} onChange={e => setTerms({ ...terms, [k]: e.target.value })} /></Field>)}</div>
         <div><Btn variant="primary" disabled={busy} onClick={() => save({ terminology: terms }, 'Saved.')}>Save words</Btn></div></div></Card>}
       {tab === 'data' && <div className="stack">
-        <Card title="Your data"><p className="muted" style={{ marginBottom: 12 }}>Download everything except password hashes: people, appraisals, history, forms and the audit log.</p><Btn onClick={() => window.open('/api/admin/export', '_blank')}>Download full export (JSON)</Btn></Card>
+        <Card title="Your data"><p className="muted" style={{ marginBottom: 12 }}>Download everything except password hashes: people, appraisals, history, forms and the audit log.</p><Btn onClick={() => window.open(apiUrl('/api/admin/export'), '_blank')}>Download full export (JSON)</Btn></Card>
         <Card title="Retention"><p className="muted">Deactivating a person never deletes their appraisals. Restarting an appraisal archives the old one. Records are kept until you export and remove them from the server’s data folder.</p></Card>
       </div>}
     </div>

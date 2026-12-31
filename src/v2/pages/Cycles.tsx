@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../store';
 import { useFetch } from '../data';
-import { errorText, post } from '../api';
+import { del, errorText, post } from '../api';
 import { Banner, Btn, Card, Chip, Confirm, Empty, Field, Input, Modal, Select } from '../ui';
 import { fmtDate } from '../lib';
 
@@ -12,6 +12,7 @@ export function Cycles() {
   const [launch, setLaunch] = useState<any>(null);
   const [result, setResult] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [purge, setPurge] = useState<any>(null);
   const [f, setF] = useState({ name: '', type: 'annual', startDate: '', endDate: '' });
   const cycles = [...(data || [])].reverse();
 
@@ -26,7 +27,7 @@ export function Cycles() {
         <div className="table-wrap"><table className="table"><thead><tr><th>Cycle</th><th>Type</th><th>Dates</th><th>Status</th><th /></tr></thead><tbody>
           {cycles.map(c => <tr key={c.id}><td><b>{c.name}</b><div className="faint">{c.id}</div></td><td>{c.type}</td><td>{fmtDate(c.startDate)} to {fmtDate(c.endDate)}</td>
             <td><Chip tone={c.status === 'open' ? 'success' : c.status === 'draft' ? 'info' : 'plain'}>{c.status}</Chip></td>
-            <td><div className="row" style={{ justifyContent: 'flex-end' }}>{c.status !== 'closed' && <Btn size="sm" variant={c.status === 'draft' ? 'primary' : undefined} onClick={() => setLaunch(c)}>{c.status === 'draft' ? 'Launch' : 'Add missing people'}</Btn>}{c.status === 'open' && <Btn size="sm" onClick={() => close(c)}>Close</Btn>}</div></td></tr>)}
+            <td><div className="row" style={{ justifyContent: 'flex-end' }}>{c.status !== 'closed' && <Btn size="sm" variant={c.status === 'draft' ? 'primary' : undefined} onClick={() => setLaunch(c)}>{c.status === 'draft' ? 'Launch' : 'Add missing people'}</Btn>}{c.status === 'open' && <Btn size="sm" onClick={() => close(c)}>Close</Btn>}<Btn size="sm" variant="danger" onClick={() => setPurge(c)}>Delete</Btn></div></td></tr>)}
         </tbody></table></div>
       )}
       {creating && <Modal title="New cycle" onClose={() => setCreating(false)} footer={<><Btn onClick={() => setCreating(false)}>Cancel</Btn><Btn variant="primary" disabled={busy || !f.name.trim()} onClick={create}>Create</Btn></>}>
@@ -36,6 +37,9 @@ export function Cycles() {
           <div className="grid cols-2"><Field label="Starts"><Input type="date" value={f.startDate} onChange={e => setF({ ...f, startDate: e.target.value })} /></Field><Field label="Ends"><Input type="date" value={f.endDate} onChange={e => setF({ ...f, endDate: e.target.value })} /></Field></div>
         </div>
       </Modal>}
+      {purge && <Confirm title={`Delete ${purge.name} permanently?`} danger confirmLabel="Delete permanently" busy={busy} onClose={() => setPurge(null)} onConfirm={async () => { setBusy(true); try { await del(`/api/cycles/${purge.id}`); setPurge(null); await reload(); toast('Cycle and linked appraisal records deleted.', 'success'); } catch (e) { toast(errorText(e), 'error'); } finally { setBusy(false); } }}>
+        <p>This permanently removes the cycle and appraisals linked to it. This cannot be undone.</p>
+      </Confirm>}
       {launch && <Confirm title={`Launch ${launch.name}?`} confirmLabel="Launch cycle" busy={busy} onClose={() => setLaunch(null)} onConfirm={doLaunch}>
         <div className="stack"><p>This will:</p><ul style={{ margin: 0, paddingLeft: 20 }}><li>open a fresh appraisal for every active employee, supervisor and head of department who does not have one in this cycle;</li><li>archive their previous appraisal (nothing is deleted);</li><li>notify each person that their self-appraisal is ready;</li><li>use the latest published form for each person and fix it for this cycle.</li></ul><p className="faint">Each step is due {policy.stageDueDays} days after it opens. Change this in Settings.</p></div>
       </Confirm>}

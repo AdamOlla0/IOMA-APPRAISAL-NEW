@@ -481,6 +481,28 @@ export function registerLifecycleRoutes(ctx: Ctx) {
     await writeDB(db);
     res.json({ success: true, cycle, ...result });
   }));
+  app.delete('/api/cycles/:id', asyncHandler(async (req: any, res: any) => {
+    if (!hrOnly(req, res)) return;
+    const db = await readDB();
+    const id = String(req.params.id);
+    const cycle = (db.cycles || []).find((c: any) => c.id === id);
+    if (!cycle) return res.status(404).json({ error: 'Cycle not found.' });
+
+    db.cycles = (db.cycles || []).filter((c: any) => c.id !== id);
+    const appraisalIds = new Set<string>();
+    if (db.appraisals) {
+      for (const [employeeId, appraisal] of Object.entries(db.appraisals) as [string, any][]) {
+        if (appraisal?.cycleId === id) { appraisalIds.add(employeeId); delete db.appraisals[employeeId]; }
+      }
+    }
+    if (Array.isArray(db.archive)) db.archive = db.archive.filter((a: any) => a.cycleId !== id);
+    if (Array.isArray(db.notifications)) db.notifications = db.notifications.filter((n: any) => !n.appraisalId || !appraisalIds.has(n.appraisalId));
+    if (Array.isArray(db.outbox)) db.outbox = db.outbox.filter((o: any) => !o.appraisalId || !appraisalIds.has(o.appraisalId));
+    audit(db, { action: 'Cycle Permanently Deleted', actor: me(req), details: `${cycle.name} (${id}) and linked appraisal records removed.`, ip: req.ip });
+    await writeDB(db);
+    res.json({ success: true, erased: id });
+  }));
+
   app.post('/api/cycles/:id/close', asyncHandler(async (req: any, res: any) => {
     if (!hrOnly(req, res)) return;
     const db = await readDB();

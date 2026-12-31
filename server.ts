@@ -974,6 +974,34 @@ app.delete("/api/users/:id", asyncHandler(async (req: any, res: any) => {
   res.json({ success: true, retained: true });
 }));
 
+// Permanent erase: HR-only, removes account credentials and appraisal data. Audit entries are retained.
+app.delete("/api/users/:id/permanent", asyncHandler(async (req: any, res: any) => {
+  const sid = req.params.id.toUpperCase();
+  const db = await readDB();
+  const actor = requireHrAdmin(req, res, db);
+  if (!actor) return;
+  const user = db.users.find((u: any) => u.id === sid);
+  if (!user) return res.status(404).json({ error: "User not found" });
+  if (sid === actor.id) return res.status(400).json({ error: 'You cannot permanently erase your own account.' });
+  if (user.systemRole === "hr_admin" && activeHrCount(db) <= 1) return res.status(400).json({ error: "Cannot erase the last HR administrator." });
+
+  db.users = db.users.filter((u: any) => u.id !== sid);
+  if (db.credentials) delete db.credentials[sid];
+  if (db.appraisals) delete db.appraisals[sid];
+  if (Array.isArray(db.archive)) db.archive = db.archive.filter((a: any) => a.employeeId !== sid);
+  if (Array.isArray(db.notifications)) db.notifications = db.notifications.filter((n: any) => n.userId !== sid && n.appraisalId !== sid);
+  if (Array.isArray(db.outbox)) db.outbox = db.outbox.filter((o: any) => o.userId !== sid && o.appraisalId !== sid);
+  if (db.notes) delete db.notes[sid];
+  db.users.forEach((u: any) => {
+    if (u.supervisorId === sid) delete u.supervisorId;
+    if (u.hodId === sid) delete u.hodId;
+    if (Array.isArray(u.directReports)) u.directReports = u.directReports.filter((id: string) => id !== sid);
+  });
+  audit(db, { action: 'User Permanently Erased', actor, ip: req.ip, details: `${sid} and linked person/appraisal records removed.`, appraisalId: null });
+  await writeDB(db);
+  res.json({ success: true, erased: sid });
+}));
+
 app.post("/api/users/:id/reactivate", asyncHandler(async (req: any, res: any) => {
   const db = await readDB();
   const actor = requireHrAdmin(req, res, db);

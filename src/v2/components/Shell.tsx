@@ -70,22 +70,21 @@ export function Shell() {
         <div style={{ flex: 1 }} />
         <div className="nav-divider" />
         <NavLink to="/me" title={collapsed ? 'Profile and security' : undefined} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><FileText size={20} /><span>Profile and security</span></NavLink>
-        <button className="nav-link" style={{ border: 0, background: 'none', font: 'inherit', cursor: 'pointer', width: '100%' }} onClick={toggleNav} title={collapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{collapsed ? <ChevronsRight size={20} /> : <ChevronsLeft size={20} />}<span>Collapse<span className="kbd">Ctrl B</span></span></button>
+        <button type="button" className="nav-link" style={{ border: 0, background: 'none', font: 'inherit', cursor: 'pointer', width: '100%' }} onClick={toggleNav} title={collapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{collapsed ? <ChevronsRight size={20} /> : <ChevronsLeft size={20} />}<span>{collapsed ? 'Expand' : 'Collapse'}<span className="kbd">Ctrl B</span></span></button>
         {brand.footerText && <div className="side-foot">{brand.footerText}</div>}
       </aside>
       <div className="main">
         <header className="topbar" ref={ref}>
-          <EdgeTravel/>
           <div className="topbar-pill">
-            <button className="icon-btn" onClick={toggleNav} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={!collapsed} title="Toggle sidebar (Ctrl+B)">{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button>
+            <button type="button" className="icon-btn" onClick={toggleNav} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={!collapsed} title="Toggle sidebar (Ctrl+B)">{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button>
             <span className="crumb"><small>{brand.orgName || 'Appraisal'} /</small>{page}</span>
           </div>
           <div className="grow" />
           <div className="topbar-pill">
             <Mode/>
             <div style={{ position: 'relative' }}>
-              <button className="icon-btn" aria-label={`Notifications, ${unread} unread`} onClick={() => { setOpen(o => !o); setMenu(false); }}>
-                <EdgeTravel/><Bell size={18} />{unread > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: 0, margin: 0 }}>{unread}</span>}
+              <button type="button" className="icon-btn" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} aria-haspopup="menu" onPointerDown={e => e.stopPropagation()} onClick={() => { setOpen(o => !o); setMenu(false); }}>
+                <Bell size={18} />{unread > 0 && <span className="nav-badge" style={{ position: 'absolute', top: 2, right: 0, margin: 0 }}>{unread}</span>}
               </button>
               {open && (
                 <div className="dropdown" role="menu">
@@ -94,7 +93,7 @@ export function Shell() {
                     {unread > 0 && <Btn size="sm" variant="ghost" onClick={async () => { await apiPost('/api/notifications/read', {}); void refreshNotices(); }}>Mark all read</Btn>}
                   </div>
                   {notices.length === 0 ? <div className="empty small">You are all caught up.</div> : notices.slice(0, 20).map(n => (
-                    <button key={n.id} onClick={() => open1(n.appraisalId, n.id)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '13px 16px', border: 0, borderBottom: '1px solid var(--border)', background: n.readAt ? 'transparent' : 'color-mix(in srgb, var(--accent) 9%, transparent)', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
+                    <button type="button" key={n.id} onPointerDown={e => e.stopPropagation()} onClick={() => open1(n.appraisalId, n.id)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '13px 16px', border: 0, borderBottom: '1px solid var(--border)', background: n.readAt ? 'transparent' : 'color-mix(in srgb, var(--accent) 9%, transparent)', font: 'inherit', color: 'inherit', cursor: 'pointer', position: 'relative', zIndex: 2 }}>
                       <div style={{ fontWeight: n.readAt ? 500 : 650 }}>{n.title}</div>
                       <div className="small muted">{n.body}</div>
                       <div className="faint">{fmtDateTime(n.createdAt)}</div>
@@ -104,13 +103,13 @@ export function Shell() {
               )}
             </div>
             <div style={{ position: 'relative' }}>
-              <button className="btn ghost" onClick={() => { setMenu(m => !m); setOpen(false); }} aria-haspopup="menu" style={{ gap: 10, padding: '4px 10px 4px 6px', minHeight: 40 }}>
+              <button type="button" className="btn ghost" onPointerDown={e => e.stopPropagation()} onClick={() => { setMenu(m => !m); setOpen(false); }} aria-haspopup="menu" aria-expanded={menu} style={{ gap: 10, padding: '4px 10px 4px 6px', minHeight: 40 }}>
                 <Avatar name={user.name} /><span className="small who" style={{ textAlign: 'left', lineHeight: 1.2 }}><b style={{ display: 'block' }}>{user.name}</b><span className="muted" style={{ fontSize: '.75rem' }}>{t(user.systemRole)}</span></span>
               </button>
               {menu && (
                 <div className="dropdown" style={{ width: 232, padding: 6 }} role="menu">
-                  <button className="nav-link" style={{ width: '100%', border: 0, background: 'none', font: 'inherit', cursor: 'pointer' }} onClick={() => { setMenu(false); nav('/me'); }}><UserRound size={18} /><span>Profile and security</span></button>
-                  <button className="nav-link" style={{ width: '100%', border: 0, background: 'none', font: 'inherit', color: 'var(--danger)', cursor: 'pointer' }} onClick={signOut}><LogOut size={18} /><span>Sign out</span></button>
+                  <button type="button" className="nav-link" style={{ width: '100%', border: 0, background: 'none', font: 'inherit', cursor: 'pointer' }} onClick={() => { setMenu(false); nav('/me'); }}><UserRound size={18} /><span>Profile and security</span></button>
+                  <button type="button" className="nav-link" style={{ width: '100%', border: 0, background: 'none', font: 'inherit', color: 'var(--danger)', cursor: 'pointer' }} onClick={signOut}><LogOut size={18} /><span>Sign out</span></button>
                 </div>
               )}
             </div>

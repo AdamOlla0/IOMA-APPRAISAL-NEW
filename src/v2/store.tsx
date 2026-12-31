@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { get } from './api';
+import { apiUrl, get } from './api';
 import { contrastInk } from './lib';
 import type { User } from '../types';
 
@@ -75,7 +75,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Live branding updates over the settings stream.
   useEffect(() => {
-    const es = new EventSource('/api/settings/stream');
+    const es = new EventSource(apiUrl('/api/settings/stream'), { withCredentials: true });
     es.onmessage = e => { try { setSettings(JSON.parse(e.data)); } catch { /* ignore */ } };
     return () => es.close();
   }, []);
