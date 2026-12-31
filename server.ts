@@ -20,6 +20,7 @@ import { IS_PRODUCTION, clearLoginFailures, loginLockRemainingMs, passwordProble
 import { DEFAULT_POLICY, DEFAULT_TERMINOLOGY, audit, canViewAppraisal, getPolicy, getTerminology, hrAdmins, notify, redactAppraisalFor, userById } from "./server/helpers";
 import { archiveAppraisal, chainPolicyOptions, currentCycle, ensureDefaultCycle, onAppraisalCompleted, recomputeScore, registerLifecycleRoutes, syncChainAfterOrgChange } from "./server/lifecycle";
 import { processOutbox, runDeadlineEngine } from "./server/scheduler";
+import { ensurePostgresSchema, postgresConfigured, readPostgresState, writePostgresState } from "./server/postgres";
 import { canWriteAppraisal } from "./src/appraisalEngine";
 import { GENERIC_BEHAVIOURAL_ITEMS, missingExtremeJustifications, simulateTemplate, templateWarnings, validateRatingRanges } from "./src/formTemplate";
 import { FORM_PRESETS, presetById } from "./src/presets";
@@ -32,6 +33,8 @@ const HMR_PORT = Number(process.env.HMR_PORT) || 24678;
 const SERVE_BUILT_CLIENT = process.env.NODE_ENV === "production" || process.argv.includes("--prod");
 const DATA_DIR = process.env.GPP_DATA_DIR ? path.resolve(process.env.GPP_DATA_DIR) : path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
+const STORAGE_DRIVER = process.env.STORAGE_DRIVER || (postgresConfigured ? 'postgres' : 'json');
+const USE_POSTGRES = STORAGE_DRIVER === 'postgres';
 const UPLOADED_FORM_CATALOG_VERSION = 2;
 const SEED_SAMPLE_FORMS = process.env.SEED_SAMPLE_FORMS !== 'false';
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
@@ -125,8 +128,24 @@ async function getDefaultBranding(): Promise<{ branding: any }> {
   return { branding: defaultBranding };
 }
 
-// Ensure data directory exists
+// Ensure the selected storage backend is ready.
 async function initDB() {
+  if (USE_POSTGRES) {
+    if (!postgresConfigured) throw new Error('STORAGE_DRIVER=postgres requires DATABASE_URL or PGHOST/PGDATABASE/PGUSER/PGPASSWORD.');
+    await ensurePostgresSchema();
+    const existing = await readPostgresState();
+    if (existing) return;
+    let imported: any = null;
+    try {
+      imported = JSON.parse(await fs.readFile(DB_FILE, 'utf-8'));
+    } catch (_) {
+      imported = null;
+    }
+    const defaultBranding = await getDefaultBranding();
+    await writePostgresState(imported ? normalizeDb(imported) : emptyDb(defaultBranding));
+    return;
+  }
+
   await fs.mkdir(DATA_DIR, { recursive: true });
   try {
     await fs.access(DB_FILE);
@@ -148,6 +167,18 @@ async function initDB() {
 
 async function readDB() {
   if (dbCache) return dbCache;
+  if (USE_POSTGRES) {
+    const state = await readPostgresState();
+    if (state) {
+      dbCache = normalizeDb(state);
+      return dbCache;
+    }
+    const defaultBranding = await getDefaultBranding();
+    dbCache = emptyDb(defaultBranding);
+    await writePostgresState(dbCache);
+    return dbCache;
+  }
+
   try {
     const data = await fs.readFile(DB_FILE, "utf-8");
     try {
@@ -188,6 +219,11 @@ async function writeDB(data: any) {
   dbCache = data;
   const payload = JSON.stringify(data);
   writeLock = writeLock.catch(() => {}).then(async () => {
+    if (USE_POSTGRES) {
+      await writePostgresState(data);
+      return;
+    }
+
     let lastErr: unknown;
     for (let attempt = 0; attempt < 8; attempt++) {
       try {
