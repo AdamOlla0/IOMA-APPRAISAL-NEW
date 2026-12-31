@@ -137,6 +137,7 @@ a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: un
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 14px 28px 6px; }
 .topbar .grow { flex: 1; }
 .topbar-pill { display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 16px; }
+.topbar-pill, .topbar-pill *, .topbar button, .topbar .icon-btn { pointer-events: auto !important; }
 .crumb { font-weight: 600; letter-spacing: -.01em; color: var(--text); padding: 0 6px; }
 .crumb small { color: var(--text-3); font-weight: 500; margin-right: 6px; }
 .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; color: var(--text-2); cursor: pointer; position: relative; transition: background .15s, color .15s; }
